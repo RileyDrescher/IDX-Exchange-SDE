@@ -12,6 +12,9 @@ function PropertyImageCarousel({ photosData, alt }) {
     event.preventDefault();
     event.stopPropagation();
 
+    // Adding photos.length before % keeps the index positive, because
+    // in JavaScript -1 % 5 is -1, not 4. This wraps from the first photo
+    // back to the last.
     setCurrentIndex((prev) =>
         (prev - 1 + photos.length) % photos.length
     );
