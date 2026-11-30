@@ -17,11 +17,17 @@ function ListingsPage() {
     const [sort, setSort] = useState(DEFAULT_SORT);
     const[error, setError] = useState(null);
     const latestRequest = useRef(0);
+    // Pages are 1-based for people, offsets are 0-based for SQL:
+    // page 1 -> offset 0, page 2 -> offset 20. ceil() counts a partial last
+    // page as a page (41 results -> 3 pages).
     const offset = (currentPage - 1) * itemsPerPage;
     const totalPages = Math.ceil(total / itemsPerPage);
     
 
     useEffect(() => {
+        // Each request gets an id. If the user changes page or filters before
+        // a slow response arrives, the old response is ignored when it lands,
+        // so results from an earlier request can never overwrite newer ones.
         latestRequest.current += 1;
         const requestId = latestRequest.current;
 
