@@ -82,6 +82,9 @@ function PropertyImageGallery({ photosData, alt }) {
                     {isLightboxOpen && (
                         <div
                             className="gallery-lightbox"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Photo gallery"
                             onClick={() => setIsLightboxOpen(false)}
                         >
                             <button
