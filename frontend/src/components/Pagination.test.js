@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import Pagination from "./Pagination";
 
 test("disables Previous button on first page", () => {
@@ -121,4 +121,78 @@ test("does not duplicate the last page number near the end", () => {
     expect(
         screen.getByRole("button", { name: "23" })
     ).toHaveAttribute("aria-current", "page");
+});
+
+describe("edge cases", () => {
+    function showPagination(currentPage, totalPages, onPageChange = jest.fn()) {
+        render(
+            <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={onPageChange}
+            />
+        );
+        return onPageChange;
+    }
+
+    function pageLabels() {
+        // Page buttons and "..." markers, in the order they appear
+        const nav = screen.getByRole("navigation", { name: "Property pagination" });
+        return within(nav)
+            .getAllByText(/^(\d+|\.\.\.)$/)
+            .map((element) => element.textContent);
+    }
+
+    test("hides pagination when there are no results", () => {
+        showPagination(1, 0);
+        expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    });
+
+    test("shows every page without ellipsis when there are only a few", () => {
+        showPagination(1, 5);
+        expect(pageLabels()).toEqual(["1", "2", "3", "4", "5"]);
+    });
+
+    test("shows one ellipsis after the first pages", () => {
+        showPagination(1, 20);
+        expect(pageLabels()).toEqual(["1", "2", "3", "4", "...", "20"]);
+    });
+
+    test("shows one ellipsis before the last pages", () => {
+        showPagination(20, 20);
+        expect(pageLabels()).toEqual(["1", "...", "17", "18", "19", "20"]);
+    });
+
+    test("fills a one-page gap with the number instead of an ellipsis", () => {
+        // Pages 1 and 3 are visible, so 2 is shown rather than "..."
+        showPagination(4, 20);
+        expect(pageLabels().slice(0, 5)).toEqual(["1", "2", "3", "4", "5"]);
+    });
+
+    test("marks only the current page with aria-current", () => {
+        showPagination(5, 24);
+        const current = screen.getAllByRole("button").filter(
+            (button) => button.getAttribute("aria-current") === "page"
+        );
+        expect(current).toHaveLength(1);
+        expect(current[0]).toHaveTextContent("5");
+    });
+
+    test("both arrows are enabled on a middle page", () => {
+        showPagination(5, 24);
+        expect(screen.getByRole("button", { name: "Previous" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
+    });
+
+    test("clicking the first and last page buttons jumps directly", () => {
+        const onPageChange = showPagination(10, 24);
+        fireEvent.click(screen.getByRole("button", { name: "1" }));
+        fireEvent.click(screen.getByRole("button", { name: "24" }));
+        expect(onPageChange.mock.calls).toEqual([[1], [24]]);
+    });
+
+    test("the ellipsis is not clickable", () => {
+        showPagination(10, 24);
+        expect(screen.queryByRole("button", { name: "..." })).not.toBeInTheDocument();
+    });
 });
