@@ -53,6 +53,10 @@ router.get("/", async (req, res) => {
         const beds = req.query.beds;
         const baths = req.query.baths;
 
+        // The WHERE clause is built as two parallel lists: SQL fragments that
+        // only ever contain fixed column names and "?" placeholders, and the
+        // user's values in the same order. mysql2 escapes the values when it
+        // fills the placeholders, so request input never becomes SQL text.
         const conditions = [];
         const values = [];
 
@@ -76,6 +80,8 @@ router.get("/", async (req, res) => {
             values.push(maxPrice);
         }
 
+        // Beds and baths are exact matches even though the UI labels them
+        // "1+", "2+"... (see Known issues in the README).
         if (beds) {
             conditions.push("L_Keyword2 = ?");
             values.push(beds);
@@ -86,10 +92,13 @@ router.get("/", async (req, res) => {
             values.push(baths);
         }
 
+        // Built once and reused by both the COUNT and the page query, so the
+        // total always describes exactly the rows being paged through.
         const whereClause = conditions.length > 0
             ? `WHERE ${conditions.join(" AND ")}`
             : "";
 
+        // Capped at 100 so a single request can't pull the whole 55k-row table.
         if (limit < 1 || limit > 100 || !Number.isInteger(limit)) {
             return res.status(400).json({
             error: "limit must be an integer between 1 and 100"
@@ -135,6 +144,8 @@ router.get("/", async (req, res) => {
             return res.status(400).json({ error: sortError });
         }
 
+        // COUNT ignores ORDER BY / LIMIT on purpose: the frontend needs the
+        // total across all pages to work out how many pages there are.
         const [countRows] = await pool.query(
             `SELECT COUNT(*) AS total FROM rets_property ${whereClause}`,
             values
@@ -187,6 +198,9 @@ router.get("/:id/openhouses", async (req, res) => {
     try {
         const id = req.params.id;
 
+        // A regex instead of Number(): Number() would accept "1e3", " 7 " or
+        // "07". 2147483647 is the largest value of the signed INT id column,
+        // so anything bigger can't exist and would only waste a query.
         if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) {
             return res.status(400).json({
                 error: "Property ID must be a valid positive integer"
@@ -204,6 +218,8 @@ router.get("/:id/openhouses", async (req, res) => {
             });
         }
 
+        // rets_openhouse is linked by the MLS listing id (L_ListingID), not by
+        // our internal id, so translate one into the other first.
         const listingId = properties[0].L_ListingID;
 
         if (!listingId) {
@@ -232,6 +248,9 @@ router.get("/:id", async (req, res) => {
     try {
         const id = req.params.id;
 
+        // A regex instead of Number(): Number() would accept "1e3", " 7 " or
+        // "07". 2147483647 is the largest value of the signed INT id column,
+        // so anything bigger can't exist and would only waste a query.
         if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) {
             return res.status(400).json({
                 error: "Property ID must be a valid positive integer"

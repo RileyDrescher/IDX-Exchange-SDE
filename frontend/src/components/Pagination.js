@@ -1,6 +1,10 @@
 import PropTypes from "prop-types";
 function Pagination({ currentPage, totalPages, onPageChange}) {
 
+    // Decide which page numbers are worth showing: the first and last page,
+    // the current page with one neighbour on each side, and the first/last
+    // four pages when the user is near either end (so the bar doesn't jump
+    // around while clicking through pages 1-3). Everything else collapses.
     const pages =[];
 
     for (let i = 1; i <= totalPages; i++) {
@@ -10,6 +14,9 @@ function Pagination({ currentPage, totalPages, onPageChange}) {
         }
     }
 
+    // Walk the chosen pages and fill the gaps between them. A gap of exactly
+    // one page shows that page number, because "..." would take the same
+    // space and hide a clickable page. Bigger gaps become "...".
     const displayPages = [];
     
     for (let i = 0; i < pages.length; i++) {
@@ -26,6 +33,7 @@ function Pagination({ currentPage, totalPages, onPageChange}) {
         displayPages.push(pages[i]);
     }
 
+    // Nothing to paginate with zero or one page of results.
     if (totalPages <= 1) {
         return null;
     }
