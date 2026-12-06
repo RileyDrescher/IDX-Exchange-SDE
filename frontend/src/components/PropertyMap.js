@@ -1,7 +1,8 @@
 import { numberOrString } from "../utils/propTypes";
+import { hasValidCoordinates } from "../utils/geo";
 
 function PropertyMap({ latitude, longitude }) {
-    if (!latitude || !longitude) {
+    if (!hasValidCoordinates(latitude, longitude)) {
         return null;
     }
 
