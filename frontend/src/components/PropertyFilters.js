@@ -79,22 +79,23 @@ function PropertyFilters( {onSearch}) {
                 onChange={handleChange}
             />
 
+            {/* The API matches beds and baths exactly, so the labels say "3 beds", not "3+". */}
             <select name="beds" aria-label="Bedrooms" value={filters.beds} onChange={handleChange}>
                 <option value="">Any Bedrooms</option>
-                <option value="1">1+</option>
-                <option value="2">2+</option>
-                <option value="3">3+</option>
-                <option value="4">4+</option>
-                <option value="5">5+</option>
+                <option value="1">1 bed</option>
+                <option value="2">2 beds</option>
+                <option value="3">3 beds</option>
+                <option value="4">4 beds</option>
+                <option value="5">5 beds</option>
             </select>
 
             <select name="baths" aria-label="Bathrooms" value={filters.baths} onChange={handleChange}>
                 <option value="">Any Bathrooms</option>
-                <option value="1">1+</option>
-                <option value="2">2+</option>
-                <option value="3">3+</option>
-                <option value="4">4+</option>
-                <option value="5">5+</option>
+                <option value="1">1 bath</option>
+                <option value="2">2 baths</option>
+                <option value="3">3 baths</option>
+                <option value="4">4 baths</option>
+                <option value="5">5 baths</option>
             </select>
 
             <button type="submit">Search</button>
