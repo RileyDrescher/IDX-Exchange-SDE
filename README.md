@@ -384,7 +384,7 @@ A property has zero or more open houses. There is no foreign key in the dump, so
 
 ### Known issues
 
-- **Beds/baths filters are exact matches.** The dropdowns say "3+", but the API returns exactly 3. Changing the SQL to `>=` would match the labels.
+- **Beds/baths filters are exact matches.** "3 beds" returns exactly 3. An "at least" option would need a different index, because a range on beds stops MySQL from using the composite index for baths and price.
 - **Some listings have `0` square feet** instead of an empty value, so "Square Feet: Smallest" starts with zeros. This is a data quality issue in the MLS feed.
 - **Indexes live outside the code.** The performance indexes are created by hand (setup step 4) and aren't in the SQL dumps, so a fresh database without them is slow to sort.
 - **City search needs the exact city name.** Capitalization doesn't matter ("irvine" works), but "Irvine CA" or a typo returns nothing.

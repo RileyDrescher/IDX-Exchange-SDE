@@ -63,7 +63,7 @@ describe("full form behavior", () => {
         expect(screen.getByLabelText("Bedrooms")).toHaveValue("");
         expect(screen.getByLabelText("Bathrooms")).toHaveValue("");
 
-        // "Any" plus 1+ through 5+
+        // "Any" plus 1 through 5
         expect(within(screen.getByLabelText("Bedrooms")).getAllByRole("option")).toHaveLength(6);
         expect(within(screen.getByLabelText("Bathrooms")).getAllByRole("option")).toHaveLength(6);
 
@@ -139,4 +139,12 @@ describe("full form behavior", () => {
         expect(screen.getByLabelText("Bathrooms")).toHaveValue("");
         expect(onSearch).toHaveBeenCalledWith({});
     });
+});
+
+test("labels match the API's exact-match behavior", () => {
+    render(<PropertyFilters onSearch={jest.fn()} />);
+
+    expect(screen.getByRole("option", { name: "3 beds" })).toHaveValue("3");
+    expect(screen.getByRole("option", { name: "1 bath" })).toHaveValue("1");
+    expect(screen.queryByRole("option", { name: /\+/ })).not.toBeInTheDocument();
 });
