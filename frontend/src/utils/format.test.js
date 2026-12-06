@@ -1,4 +1,4 @@
-import { formatPrice, formatNumber } from "./format";
+import { formatPrice, formatNumber, formatCity } from "./format";
 
 test("formatPrice adds a dollar sign and thousands separators", () => {
     expect(formatPrice(1250000)).toBe("$1,250,000");
@@ -12,8 +12,32 @@ test("formatPrice handles missing values", () => {
     expect(formatPrice("abc")).toBe("Price on request");
 });
 
-test("formatPrice keeps a real zero", () => {
-    expect(formatPrice(0)).toBe("$0");
+test("formatPrice treats a zero or negative price as not listed", () => {
+    expect(formatPrice(0)).toBe("Price on request");
+    expect(formatPrice("0")).toBe("Price on request");
+    expect(formatPrice(-1)).toBe("Price on request");
+});
+
+test("formatNumber keeps a real zero (e.g. a studio with 0 beds)", () => {
+    expect(formatNumber(0)).toBe("0");
+});
+
+test("formatCity normalizes all-lowercase and all-uppercase names", () => {
+    expect(formatCity("irvine")).toBe("Irvine");
+    expect(formatCity("IRVINE")).toBe("Irvine");
+    expect(formatCity("  los angeles ")).toBe("Los Angeles");
+    expect(formatCity("SAN JUAN CAPISTRANO")).toBe("San Juan Capistrano");
+    expect(formatCity("winston-salem")).toBe("Winston-Salem");
+});
+
+test("formatCity keeps names that are already mixed case", () => {
+    expect(formatCity("Irvine")).toBe("Irvine");
+    expect(formatCity("McKinney")).toBe("McKinney");
+});
+
+test("formatCity returns an empty string for missing values", () => {
+    expect(formatCity(null)).toBe("");
+    expect(formatCity("   ")).toBe("");
 });
 
 test("formatNumber formats decimals and thousands", () => {

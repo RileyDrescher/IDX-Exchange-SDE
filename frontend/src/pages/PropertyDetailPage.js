@@ -8,7 +8,7 @@ import {
 import PropertyImageGallery from "../components/PropertyImageGallery";
 import PropertyMap from "../components/PropertyMap";
 import FavoriteButton from "../components/FavoriteButton";
-import { formatPrice, formatNumber } from "../utils/format";
+import { formatPrice, formatNumber, formatCity } from "../utils/format";
 import {
     formatOpenHouseDate,
     formatOpenHouseTime,
@@ -120,18 +120,19 @@ function PropertyDetailPage() {
 
             <div className="detail-header">
                 <div>
-                    <h1>{property.L_Address}</h1>
+                    <h1>{property.L_Address || "Address not listed"}</h1>
                     <p className="detail-price">{formatPrice(property.L_SystemPrice)}</p>
                 </div>
                 <FavoriteButton property={property} />
             </div>
 
             <p className="detail-location">
-                {property.L_City}, {property.L_State} {property.L_Zip}
+                {[formatCity(property.L_City), property.L_State].filter(Boolean).join(", ")}
+                {property.L_Zip ? ` ${property.L_Zip}` : ""}
             </p>
 
             <p className="detail-stats">
-                {property.L_Keyword2} Beds |{" "}
+                {formatNumber(property.L_Keyword2)} Beds |{" "}
                 {formatNumber(property.LM_Dec_3)} Baths |{" "}
                 {formatNumber(property.LM_Int2_3)} Sqft
             </p>

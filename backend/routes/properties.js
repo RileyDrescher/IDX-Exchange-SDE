@@ -60,6 +60,11 @@ router.get("/", async (req, res) => {
         const conditions = [];
         const values = [];
 
+        // City names are stored with mixed casing ("irvine", "IRVINE"). The
+        // column uses MySQL 8's default case-insensitive collation
+        // (utf8mb4_0900_ai_ci), so "irvine" matches every variant. Wrapping
+        // the column in LOWER() would do the same but stop MySQL from using
+        // the L_City indexes. The frontend title-cases names for display.
         if (city) {
             conditions.push("L_City = ?");
             values.push(city.trim());
