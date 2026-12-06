@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import PropertyImageCarousel from "./PropertyImageCarousel";
 import FavoriteButton from "./FavoriteButton";
-import { formatPrice, formatNumber } from "../utils/format";
+import { formatPrice, formatNumber, formatCity } from "../utils/format";
 import { propertyShape } from "../utils/propTypes";
 
 function PropertyCard({ property }) {
@@ -22,7 +22,7 @@ function PropertyCard({ property }) {
                 <p className="property-card-price">{formatPrice(property.L_SystemPrice)}</p>
                 <h3 className="property-card-address">{property.L_Address || "Address not listed"}</h3>
                 <p className="property-card-location">
-                    {[property.L_City, property.L_State].filter(Boolean).join(", ")}
+                    {[formatCity(property.L_City), property.L_State].filter(Boolean).join(", ")}
                 </p>
                 <ul className="property-card-stats">
                     <li><strong>{formatNumber(property.L_Keyword2)}</strong> Beds</li>
